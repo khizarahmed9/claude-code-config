@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# herd-spawn <name> <dir> [prompt...]
+# Opens a new herdr workspace in <dir> running Claude Code with Remote Control on,
+# so it shows up in the Claude phone app AND in herdr on the PC.
+set -euo pipefail
+[ $# -ge 2 ] || { echo "usage: herd-spawn <name> <dir> [prompt...]" >&2; exit 2; }
+name=$1; dir=${2/#\~/$HOME}; shift 2
+[[ $name =~ ^[a-z][a-z0-9_-]{0,31}$ ]] || { echo "name must match [a-z][a-z0-9_-]{0,31}" >&2; exit 2; }
+mkdir -p "$dir"
+dir=$(realpath "$dir")
+
+pane=$(herdr workspace create --cwd "$dir" --label "$name" --no-focus | jq -er .result.root_pane.pane_id)
+args=(--remote-control "$name" --permission-mode auto)
+[ $# -gt 0 ] && args+=("$*")
+if ! herdr agent start "$name" --kind claude --pane "$pane" --timeout 60000 -- "${args[@]}" &>/dev/null; then
+  # New folders show the "trust this folder?" prompt; the caller chose this dir, so accept it.
+  herdr agent read "$name" | grep -q 'trust this folder' || { echo "start failed; check pane $pane" >&2; exit 1; }
+  herdr agent send-keys "$name" down enter >/dev/null
+fi
+echo "spawned $name in $dir (pane $pane)"

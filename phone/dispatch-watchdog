@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Keep the phone-facing dispatch session alive: respawn it if it is missing or its Remote Control dropped.
+set -euo pipefail
+dir=$HOME/dispatch
+agents=$(herdr agent list 2>/dev/null) || exit 0   # herdr server not up yet; next tick retries
+# Match by cwd, not name: herdr drops agent names when it resumes panes after a restart.
+read -r pane status < <(jq -r --arg d "$dir" '[.result.agents[]|select(.agent=="claude" and .cwd==$d)][0]|"\(.pane_id // "") \(.agent_status // "")"' <<<"$agents")
+
+if [ -n "$pane" ]; then
+  [ "$status" = working ] && exit 0
+  # shortcut: detects a drop only by screen text, upgrade if Claude exposes RC state via CLI/hooks.
+  herdr pane read "$pane" --source visible | grep -q 'Remote Control disconnected' || exit 0
+  echo "dispatch $pane: Remote Control disconnected, respawning"
+fi
+
+# Close leftover dispatch workspaces (no live claude in them, or the dropped one) so names don't clash.
+herdr workspace list | jq -r '.result.workspaces[]|select(.label=="dispatch")|.workspace_id' |
+  while read -r ws; do herdr workspace close "$ws" >/dev/null; done
+herd-spawn dispatch "$dir"

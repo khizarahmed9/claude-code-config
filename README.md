@@ -11,7 +11,8 @@ My global [Claude Code](https://claude.com/claude-code) setup. Claude plans work
 | `CLAUDE.md` | `~/.claude/CLAUDE.md` | Global rules loaded in every session |
 | `agents/issue-worker.md` | `~/.claude/agents/` | Subagent: builds one issue on its own branch, opens a PR |
 | `agents/pr-reviewer.md` | `~/.claude/agents/` | Subagent: reviews one PR, read-only |
-| `settings.json` | `~/.claude/settings.json` | Plugins, theme, and no "Co-Authored-By: Claude" lines |
+| `settings.json` | `~/.claude/settings.json` | Plugins, theme, Remote Control on at startup, and no "Co-Authored-By: Claude" lines |
+| `phone/` | see [Phone sessions](#phone-sessions-in-herdr-optional) | Start and drive herdr Claude sessions from the phone app |
 
 ## How it works
 
@@ -59,6 +60,38 @@ Needs: Claude Code, git, and [`gh`](https://cli.github.com) **2.94 or newer** (f
    ```
 5. Log in to GitHub: `gh auth login`.
 6. Start a new `claude` session. It should open in ADHD mode. Say "new project" and it should ask for a repo.
+
+## Phone sessions in herdr (optional)
+
+I start Claude sessions from my phone (voice dictation in the Claude app, e.g. while driving), and they all run in [herdr](https://herdr.dev) on the VM. When I SSH in from my PC or laptop, herdr opens and every session is there to pick up.
+
+- I talk to one session called **dispatch** in the Claude app. "Start a session in eagle-ring to fix the login page" makes it run `herd-spawn`. That opens a new herdr workspace with Claude working on the task, and Remote Control is on so it also shows up in the app.
+- "What's running?" or "how's X doing?" makes dispatch read herdr's agent states and answer in one sentence.
+- herdr runs as a systemd user service, so it starts at boot. It resumes Claude panes, and `remoteControlAtStartup` reconnects them to the phone.
+- A 5-minute timer respawns dispatch if it is missing or its Remote Control dropped.
+
+| File in `phone/` | Goes to |
+|---|---|
+| `herd-spawn`, `dispatch-watchdog` | `~/.local/bin/` |
+| `dispatch/CLAUDE.md` | `~/dispatch/CLAUDE.md` |
+| `systemd/*` | `~/.config/systemd/user/` |
+| `bashrc-snippet.sh` | append to `~/.bashrc` (opens herdr on SSH login) |
+
+Install (needs herdr, `jq`, and `remoteControlAtStartup: true` from this repo's `settings.json`):
+```sh
+cp phone/herd-spawn phone/dispatch-watchdog ~/.local/bin/
+mkdir -p ~/dispatch ~/.config/systemd/user
+cp phone/dispatch/CLAUDE.md ~/dispatch/
+cp phone/systemd/* ~/.config/systemd/user/
+cat phone/bashrc-snippet.sh >> ~/.bashrc
+herdr integration install claude          # lets herdr resume Claude panes after a restart
+systemctl --user daemon-reload
+systemctl --user enable herdr.service dispatch-watchdog.timer
+sudo loginctl enable-linger "$USER"       # start user services at boot, without a login
+```
+Reboot, then open **dispatch** in the Claude app (Code tab).
+
+Spawned sessions run in auto permission mode, and `herd-spawn` accepts the "trust this folder" prompt for the folder you name. That's fine on a throwaway VM. Think twice before using this anywhere else.
 
 ## Extras I use (optional)
 
