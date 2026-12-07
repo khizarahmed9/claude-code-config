@@ -65,7 +65,7 @@ Needs: Claude Code, git, and [`gh`](https://cli.github.com) **2.94 or newer** (f
 
 I start Claude sessions from my phone (voice dictation in the Claude app, e.g. while driving), and they all run in [herdr](https://herdr.dev) on the VM. When I SSH in from my PC or laptop, herdr opens and every session is there to pick up.
 
-- I talk to one session called **dispatch** in the Claude app. "Start a session in eagle-ring to fix the login page" makes it run `herd-spawn`. That opens a new herdr workspace with Claude working on the task, and Remote Control is on so it also shows up in the app.
+- I talk to one session called **dispatch** in the Claude app. "Start a session in my-app to fix the login page" makes it run `herd-spawn`. That opens a new herdr workspace with Claude working on the task, and Remote Control is on so it also shows up in the app.
 - "What's running?" or "how's X doing?" makes dispatch read herdr's agent states and answer in one sentence.
 - herdr runs as a systemd user service, so it starts at boot. It resumes Claude panes, and `remoteControlAtStartup` reconnects them to the phone.
 - A 5-minute timer respawns dispatch if it is missing or its Remote Control dropped.
