@@ -1,0 +1,7 @@
+[Unit]
+Description=Respawn the dispatch Claude session if missing or disconnected
+After=herdr.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -lc 'exec dispatch-watchdog'

@@ -1,0 +1,11 @@
+[Unit]
+Description=herdr server (persistent agent workspaces)
+
+[Service]
+ExecStart=/bin/bash -lc 'exec herdr server'
+ExecStop=/bin/bash -lc 'herdr server stop'
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
