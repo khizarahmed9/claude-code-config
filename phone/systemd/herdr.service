@@ -2,9 +2,8 @@
 Description=herdr server (persistent agent workspaces)
 
 [Service]
-ExecStart=%h/.local/bin/herdr server
-ExecStop=%h/.local/bin/herdr server stop
-Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/bash -lc 'exec herdr server'
+ExecStop=/bin/bash -lc 'herdr server stop'
 Restart=on-failure
 RestartSec=10
 

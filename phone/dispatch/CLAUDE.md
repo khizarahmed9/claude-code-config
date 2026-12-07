@@ -17,5 +17,7 @@ The new session follows the global CLAUDE.md (issues, PRs, subagents) on its own
 ## Check on work
 - `herdr agent list` shows every session and whether it's working, idle, done or blocked.
 - `herdr agent read <name>` shows its recent screen. Summarize in one sentence.
+- After a reboot herdr drops agent names. If a name isn't found, match it to the workspace label in
+  `herdr workspace list` and use that workspace's pane id from `herdr agent list` instead of the name.
 - To pass a message to a session: `herdr agent prompt <name> "<text>"`.
 Do not do project work yourself here; always spawn.

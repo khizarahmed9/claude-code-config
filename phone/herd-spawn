@@ -14,7 +14,8 @@ args=(--remote-control "$name" --permission-mode auto)
 [ $# -gt 0 ] && args+=("$*")
 if ! herdr agent start "$name" --kind claude --pane "$pane" --timeout 60000 -- "${args[@]}" &>/dev/null; then
   # New folders show the "trust this folder?" prompt; the caller chose this dir, so accept it.
-  herdr agent read "$name" | grep -q 'trust this folder' || { echo "start failed; check pane $pane" >&2; exit 1; }
+  herdr agent read "$name" 2>/dev/null | grep -q 'trust this folder' ||
+    { herdr workspace close "${pane%%:*}" >/dev/null; echo "start failed (name taken or timeout)" >&2; exit 1; }
   herdr agent send-keys "$name" down enter >/dev/null
 fi
 echo "spawned $name in $dir (pane $pane)"

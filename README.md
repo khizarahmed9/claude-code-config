@@ -77,13 +77,13 @@ I start Claude sessions from my phone (voice dictation in the Claude app, e.g. w
 | `systemd/*` | `~/.config/systemd/user/` |
 | `bashrc-snippet.sh` | append to `~/.bashrc` (opens herdr on SSH login) |
 
-Install (needs herdr, `jq`, and `remoteControlAtStartup: true` from this repo's `settings.json`):
+Install (needs herdr and `jq` on your login-shell PATH, and `remoteControlAtStartup: true` from this repo's `settings.json`):
 ```sh
+mkdir -p ~/.local/bin ~/dispatch ~/.config/systemd/user
 cp phone/herd-spawn phone/dispatch-watchdog ~/.local/bin/
-mkdir -p ~/dispatch ~/.config/systemd/user
 cp phone/dispatch/CLAUDE.md ~/dispatch/
 cp phone/systemd/* ~/.config/systemd/user/
-cat phone/bashrc-snippet.sh >> ~/.bashrc
+grep -q HERDR_ENV ~/.bashrc || cat phone/bashrc-snippet.sh >> ~/.bashrc
 herdr integration install claude          # lets herdr resume Claude panes after a restart
 systemctl --user daemon-reload
 systemctl --user enable herdr.service dispatch-watchdog.timer

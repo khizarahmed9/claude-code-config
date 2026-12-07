@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Keep the phone-facing dispatch session alive: respawn it if it is missing or its Remote Control dropped.
 set -euo pipefail
-dir=$HOME/dispatch
+dir=$(realpath "$HOME/dispatch")
 agents=$(herdr agent list 2>/dev/null) || exit 0   # herdr server not up yet; next tick retries
 # Match by cwd, not name: herdr drops agent names when it resumes panes after a restart.
 read -r pane status < <(jq -r --arg d "$dir" '[.result.agents[]|select(.agent=="claude" and .cwd==$d)][0]|"\(.pane_id // "") \(.agent_status // "")"' <<<"$agents")
